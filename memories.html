@@ -5,7 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Memories | AI Receptionist</title>
-
     <style>
         * {
             box-sizing: border-box;
@@ -250,18 +249,24 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="./css/design-system.css">
 </head>
 
 <body>
-    <main class="memory-container">
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <h2>AI Receptionist</h2>
+        </aside>
 
-        <header class="memory-header">
-            <h1>🧠 AI Memories</h1>
-            <p>
-                View, search, organize and manage information
-                your AI Receptionist remembers.
-            </p>
-        </header>
+        <main class="dashboard-main">
+            <div class="memory-container">
+                <header class="memory-header">
+                    <h1>AI Memories</h1>
+                    <p>
+                        View, search, organize and manage information
+                        your AI receptionist remembers.
+                    </p>
+                </header>
 
         <!-- Statistics -->
         <section class="memory-stats">
@@ -296,7 +301,7 @@
         <!-- Toolbar -->
         <div class="memory-toolbar">
 
-            <div id="memoryStatus" aria-live="polite">
+            <div id="memoryStatus" role="status" aria-live="polite">
                 Loading memories...
             </div>
 
@@ -334,9 +339,10 @@
         <div class="memory-search">
 
             <input
-                type="text"
                 id="memorySearchInput"
+                type="search"
                 placeholder="🔍 Search your saved memories..."
+                aria-label="Search saved memories"
             >
 
             <select id="memoryCategoryFilter">
@@ -353,10 +359,36 @@
 
         <!-- Memory cards -->
         <section id="memoriesList"></section>
+            </div>
+        </main>
+    </div>
 
-    </main>
+    <dialog id="editMemoryDialog" class="memory-dialog" aria-labelledby="editMemoryTitle">
+        <form id="editMemoryForm">
+            <h2 id="editMemoryTitle">Edit memory</h2>
+            <label for="editMemoryValue">Memory</label>
+            <textarea id="editMemoryValue" maxlength="300" required></textarea>
+            <p id="editMemoryFeedback" role="status" aria-live="polite"></p>
+            <div class="memory-dialog-actions">
+                <button type="button" class="btn-secondary" id="cancelMemoryEditBtn">Cancel</button>
+                <button type="submit" class="btn-primary" id="saveMemoryEditBtn">Save changes</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="confirmMemoryDialog" class="memory-dialog" aria-labelledby="confirmMemoryTitle">
+        <form method="dialog">
+            <h2 id="confirmMemoryTitle">Please confirm</h2>
+            <p id="confirmMemoryText"></p>
+            <div class="memory-dialog-actions">
+                <button type="submit" value="cancel" class="btn-secondary">Cancel</button>
+                <button type="submit" value="confirm" class="btn-danger" id="confirmMemoryButton">Continue</button>
+            </div>
+        </form>
+    </dialog>
 
     <script type="module" src="./js/memories.js"></script>
+    <script type="module" src="./js/navigation.js"></script>
 
 </body>
 </html>

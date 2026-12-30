@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Business Settings | AI Receptionist</title>
     <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/design-system.css">
 </head>
 <body>
     <div class="dashboard-layout">
@@ -87,6 +88,66 @@
                     <p id="message" role="status" aria-live="polite"></p>
                 </form>
             </section>
+
+            <section class="table-card" style="padding: 24px; max-width: 750px; margin-top: 24px;">
+                <h2>WhatsApp Auto-Replies</h2>
+                <p>Connect your own Twilio WhatsApp-enabled number. Incoming messages will receive an AI reply and appear in Messages.</p>
+                <p id="whatsappConnectionStatus" role="status" aria-live="polite">Checking connection...</p>
+
+                <form id="whatsappConnectionForm" style="margin-top: 20px;">
+                    <div class="form-group">
+                        <label for="twilioPhoneNumber">WhatsApp-enabled Twilio number</label>
+                        <input
+                            id="twilioPhoneNumber"
+                            type="tel"
+                            inputmode="tel"
+                            autocomplete="tel"
+                            placeholder="+14155550123"
+                            maxlength="16"
+                            required
+                        >
+                        <small>Use E.164 format, including + and country code.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="twilioAccountSid">Twilio Account SID</label>
+                        <input
+                            id="twilioAccountSid"
+                            type="text"
+                            autocomplete="off"
+                            placeholder="AC..."
+                            maxlength="34"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="twilioAuthToken">Twilio Auth Token</label>
+                        <input
+                            id="twilioAuthToken"
+                            type="password"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <small>Enter the token when connecting or updating. It is sent over HTTPS, encrypted before storage, and never shown again.</small>
+                    </div>
+
+                    <button id="connectWhatsAppBtn" type="submit">Connect WhatsApp</button>
+                    <button id="disconnectWhatsAppBtn" type="button" hidden>Disconnect</button>
+                </form>
+
+                <div style="margin-top: 24px;">
+                    <h3>Twilio webhook setup</h3>
+                    <p>In Twilio Console, open your WhatsApp sender settings and set the inbound message webhook to this URL using HTTP POST:</p>
+                    <code id="whatsappWebhookUrl" style="display: block; overflow-wrap: anywhere;"></code>
+                    <ol>
+                        <li>Apply the database migration and deploy the <code>whatsapp-connection</code> and <code>whatsapp-webhook</code> Supabase Functions.</li>
+                        <li>Set the required Supabase secrets before connecting a number.</li>
+                        <li>Configure this webhook URL for each connected Twilio WhatsApp sender.</li>
+                    </ol>
+                    <p>Automatic replies require AI Receptionist to be enabled and business details to be saved.</p>
+                </div>
+            </section>
         </main>
     </div>
 
@@ -96,9 +157,67 @@
         const form = document.getElementById('settingsForm');
         const message = document.getElementById('message');
         const saveBtn = document.getElementById('saveBtn');
+        const whatsappForm = document.getElementById('whatsappConnectionForm');
+        const whatsappStatus = document.getElementById('whatsappConnectionStatus');
+        const connectWhatsAppBtn = document.getElementById('connectWhatsAppBtn');
+        const disconnectWhatsAppBtn = document.getElementById('disconnectWhatsAppBtn');
 
         let user;
         let existingSettingsId = null;
+        let whatsappConnected = false;
+
+        function setWhatsAppStatus(text, isError = false) {
+            whatsappStatus.textContent = text;
+            whatsappStatus.style.color = isError ? '#b42318' : '';
+        }
+
+        async function invokeWhatsAppConnection(action, values = {}) {
+            const { data, error } = await supabase.functions.invoke(
+                'whatsapp-connection',
+                { body: { action, ...values } }
+            );
+
+            if (error) {
+                let detail = data?.error || error.message;
+                if (!data?.error && error.context instanceof Response) {
+                    try {
+                        const responseBody = await error.context.clone().json();
+                        detail = responseBody?.error || detail;
+                    } catch {
+                        // Keep the Functions client error when the response is not JSON.
+                    }
+                }
+                throw new Error(detail || 'WhatsApp connection request failed.');
+            }
+            if (data?.error) throw new Error(data.error);
+            return data;
+        }
+
+        async function loadWhatsAppConnection() {
+            try {
+                const { connection } = await invokeWhatsAppConnection('get');
+                whatsappConnected = Boolean(connection?.enabled);
+
+                if (whatsappConnected) {
+                    document.getElementById('twilioPhoneNumber').value =
+                        connection.phone_number || '';
+                    document.getElementById('twilioAccountSid').value =
+                        connection.twilio_account_sid || '';
+                    connectWhatsAppBtn.textContent = 'Update Connection';
+                    disconnectWhatsAppBtn.hidden = false;
+                    setWhatsAppStatus(
+                        `Connected to ${connection.phone_number}. Auth Token is stored securely and cannot be viewed here.`
+                    );
+                } else {
+                    setWhatsAppStatus('No WhatsApp number is connected.');
+                }
+            } catch (error) {
+                setWhatsAppStatus(
+                    error.message || 'Could not load WhatsApp connection.',
+                    true
+                );
+            }
+        }
 
         async function init() {
             const { data, error } = await supabase.auth.getUser();
@@ -113,7 +232,10 @@
             document.getElementById('userEmail').textContent =
                 `Logged in as: ${user.email}`;
 
-            await loadSettings();
+            const webhookUrl = `${import.meta.env.VITE_SUPABASE_URL.replace(/\/+$/, '')}/functions/v1/whatsapp-webhook`;
+            document.getElementById('whatsappWebhookUrl').textContent = webhookUrl;
+
+            await Promise.all([loadSettings(), loadWhatsAppConnection()]);
         }
 
         async function loadSettings() {
@@ -198,6 +320,75 @@
             saveBtn.textContent = 'Save Settings';
         });
 
+        whatsappForm.addEventListener('submit', async event => {
+            event.preventDefault();
+            connectWhatsAppBtn.disabled = true;
+            disconnectWhatsAppBtn.disabled = true;
+            connectWhatsAppBtn.textContent = 'Verifying Twilio...';
+            setWhatsAppStatus('Verifying your Twilio account and saving the connection...');
+
+            try {
+                const authToken = document.getElementById('twilioAuthToken').value.trim();
+                if (!authToken && !whatsappConnected) {
+                    throw new Error('Enter your Twilio Auth Token to connect.');
+                }
+
+                const result = await invokeWhatsAppConnection('save', {
+                    phoneNumber: document.getElementById('twilioPhoneNumber').value.trim(),
+                    accountSid: document.getElementById('twilioAccountSid').value.trim(),
+                    authToken
+                });
+
+                whatsappConnected = true;
+                document.getElementById('twilioPhoneNumber').value =
+                    result.connection.phone_number;
+                document.getElementById('twilioAccountSid').value =
+                    result.connection.twilio_account_sid;
+                document.getElementById('twilioAuthToken').value = '';
+                connectWhatsAppBtn.textContent = 'Update Connection';
+                disconnectWhatsAppBtn.hidden = false;
+                setWhatsAppStatus(
+                    `Connected to ${result.connection.phone_number}. Now configure the inbound webhook in Twilio Console.`
+                );
+            } catch (error) {
+                setWhatsAppStatus(
+                    error.message || 'Could not connect the Twilio account.',
+                    true
+                );
+            } finally {
+                connectWhatsAppBtn.disabled = false;
+                disconnectWhatsAppBtn.disabled = false;
+                if (!whatsappConnected) connectWhatsAppBtn.textContent = 'Connect WhatsApp';
+            }
+        });
+
+        disconnectWhatsAppBtn.addEventListener('click', async () => {
+            if (!confirm('Disconnect this Twilio WhatsApp number? Automatic replies will stop.')) {
+                return;
+            }
+
+            connectWhatsAppBtn.disabled = true;
+            disconnectWhatsAppBtn.disabled = true;
+            setWhatsAppStatus('Disconnecting WhatsApp...');
+
+            try {
+                await invokeWhatsAppConnection('disconnect');
+                whatsappConnected = false;
+                whatsappForm.reset();
+                connectWhatsAppBtn.textContent = 'Connect WhatsApp';
+                disconnectWhatsAppBtn.hidden = true;
+                setWhatsAppStatus('WhatsApp number disconnected.');
+            } catch (error) {
+                setWhatsAppStatus(
+                    error.message || 'Could not disconnect WhatsApp.',
+                    true
+                );
+            } finally {
+                connectWhatsAppBtn.disabled = false;
+                disconnectWhatsAppBtn.disabled = false;
+            }
+        });
+
         document.getElementById('logoutBtn').addEventListener('click', async () => {
             await supabase.auth.signOut();
             window.location.href = './login.html';
@@ -205,5 +396,6 @@
 
         init();
     </script>
+    <script type="module" src="./js/navigation.js"></script>
 </body>
 </html>

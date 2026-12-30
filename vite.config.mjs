@@ -15,6 +15,7 @@ const pages = [
     'messages',
     'settings',
     'urgent',
+    'memories',
 ];
 
 export default defineConfig({

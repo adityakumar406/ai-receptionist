@@ -94,10 +94,11 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="./css/design-system.css">
 </head>
 
 <body>
-    <div class="dashboard-layout">
+    <div class="dashboard-layout dashboard-home">
 
         <!-- Sidebar -->
         <aside class="sidebar">
@@ -120,91 +121,134 @@
 
             <header class="dashboard-header">
                 <div>
-                    <h1>Dashboard</h1>
+                    <p class="dashboard-kicker">AI RECEPTIONIST · WORKSPACE</p>
+                    <h1 id="dashboardGreeting">Good morning!</h1>
                     <p id="userEmail">Checking authentication...</p>
                 </div>
 
                 <button type="button" id="logoutBtn">Logout</button>
             </header>
 
-            <!-- Statistics -->
             <section class="stats-grid">
-
-                <div class="stat-card">
-                    <h3>📞 Total Calls</h3>
-                    <p id="callsCount">0</p>
-                </div>
-
-                <div class="stat-card">
-                    <h3>💬 Total Messages</h3>
-                    <p id="messagesCount">0</p>
-                </div>
-
-                <div class="stat-card">
-                    <h3>❓ Total FAQs</h3>
-                    <p id="faqsCount">0</p>
-                </div>
-
-                <div class="stat-card">
-                    <h3>👥 Total Contacts</h3>
-                    <p id="contactsCount">0</p>
-                </div>
-
-                <div class="stat-card">
-                    <h3>🚨 Open Urgent Issues</h3>
-                    <p id="urgentCount">0</p>
-                </div>
-
+                <article class="stat-card">
+                    <span class="stat-icon calls-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16.4v2.8a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 1.1 3.5a2 2 0 0 1 2-2.2h2.8a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L7 9.1a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.9 2.2Z"/></svg>
+                    </span>
+                    <div class="stat-card-copy">
+                        <h3>Total calls</h3>
+                        <p id="callsCount">0</p>
+                    </div>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon messages-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg>
+                    </span>
+                    <div class="stat-card-copy">
+                        <h3>Total messages</h3>
+                        <p id="messagesCount">0</p>
+                    </div>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon faqs-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.3 2.3 0 1 1 3.9 1.7c-1.1 1-1.7 1.3-1.7 2.8"/><path d="M12 17h.01"/></svg>
+                    </span>
+                    <div class="stat-card-copy">
+                        <h3>FAQs</h3>
+                        <p id="faqsCount">0</p>
+                    </div>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon contacts-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 5.2a3.5 3.5 0 0 1 0 6.6M17.5 14a5.5 5.5 0 0 1 4 5.3"/></svg>
+                    </span>
+                    <div class="stat-card-copy">
+                        <h3>Contacts</h3>
+                        <p id="contactsCount">0</p>
+                    </div>
+                </article>
+                <article class="stat-card urgent-stat">
+                    <span class="stat-icon urgent-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m10.3 3.9-8 13.8A2 2 0 0 0 4 20.7h16a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4m0 4h.01"/></svg>
+                    </span>
+                    <div class="stat-card-copy">
+                        <h3>Open urgent issues</h3>
+                        <p id="urgentCount">0</p>
+                    </div>
+                </article>
             </section>
 
-            <!-- Quick Navigation -->
-            <section class="activity-card">
-                <h2>Welcome to Your AI Receptionist</h2>
-                <p>
-                    Manage your customer calls, messages, FAQs, contacts,
-                    urgent issues, and business settings from one dashboard.
-                </p>
-
-                <div class="stats-grid">
-                    <a href="./calls.html">📞 Manage Calls</a>
-                    <a href="./messages.html">💬 Manage Messages</a>
-                    <a href="./faqs.html">❓ Manage FAQs</a>
-                    <a href="./contacts.html">👥 Manage Contacts</a>
-                    <a href="./urgent.html">🚨 View Urgent Issues</a>
-                    <a href="./settings.html">⚙️ Business Settings</a>
+            <section class="dashboard-hero" aria-labelledby="dashboardHeroTitle">
+                <div class="dashboard-hero-copy">
+                    <p class="hero-eyebrow">A calmer front desk</p>
+                    <h2 id="dashboardHeroTitle">Keep every important conversation in view.</h2>
+                    <p class="hero-description">
+                        Track calls and messages, keep your FAQs close, and bring urgent follow-ups into one focused workspace.
+                    </p>
+                    <a class="hero-link" href="#aiChatSection">
+                        Preview your receptionist
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                    </a>
+                </div>
+                <div class="hero-visual" aria-hidden="true">
+                    <div class="hero-call-orbit">
+                        <span class="hero-orbit-dot"></span>
+                        <span class="hero-call-mark">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16.4v2.8a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 1.1 3.5a2 2 0 0 1 2-2.2h2.8a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L7 9.1a16 16 0 0 0 6 6l1.1-1.1a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.9 2.2Z"/></svg>
+                        </span>
+                        <span class="hero-wave hero-wave-one"></span>
+                        <span class="hero-wave hero-wave-two"></span>
+                    </div>
+                    <span class="hero-visual-caption">Calls · Messages · Follow-ups</span>
                 </div>
             </section>
 
-            
-<!-- AI Receptionist Chat -->
-<section class="activity-card" id="aiChatSection">
-    <h2>🤖 AI Receptionist</h2>
-    <p>Chat with your AI receptionist.</p>
+            <section class="dashboard-content-grid">
+                <section class="activity-card recent-activity-card" aria-labelledby="recentActivityHeading">
+                    <div class="section-heading">
+                        <div>
+                            <p class="section-eyebrow">Your workspace</p>
+                            <h2 id="recentActivityHeading">Recent activity</h2>
+                        </div>
+                        <a href="./calls.html" class="text-link">View calls</a>
+                    </div>
+                    <div id="recentActivityList" class="recent-activity-list" role="status" aria-live="polite">
+                        Loading recent activity...
+                    </div>
+                </section>
 
-    <div id="chatMessages"
-         style="min-height:150px; max-height:300px; overflow-y:auto; padding:12px; background:#f9fafb; border-radius:8px; margin:16px 0;">
-        <p>AI: Hello! How can I help you today?</p>
-    </div>
+                <section class="activity-card dashboard-chat-card" id="aiChatSection">
+                    <div class="section-heading">
+                        <div>
+                            <p class="section-eyebrow">Try it out</p>
+                            <h2>Receptionist preview</h2>
+                        </div>
+                        <span class="preview-badge">Preview</span>
+                    </div>
+                    <p>Ask a question using your saved business details.</p>
 
-    <form id="aiChatForm">
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <input
-                type="text"
-                id="aiMessageInput"
-                placeholder="Type your message..."
-                required
-                maxlength="2000"
-                style="flex:1; min-width:180px; padding:12px; border:1px solid #ddd; border-radius:8px;"
-            >
+                    <div id="chatMessages" role="log" aria-live="polite" aria-relevant="additions text">
+                        <div class="chat-empty-state">
+                            <strong>Start a conversation</strong>
+                            <span>Your messages will appear here.</span>
+                        </div>
+                    </div>
 
-            <button type="submit" id="aiSendBtn">
-                Send
-            </button>
-        </div>
-    </form>
-
-    <p id="aiChatStatus" role="status" aria-live="polite"></p>
-</section>
+                    <form id="aiChatForm">
+                        <div>
+                            <input
+                                type="text"
+                                id="aiMessageInput"
+                                placeholder="Type your message..."
+                                aria-label="Message your AI receptionist"
+                                required
+                                maxlength="2000"
+                            >
+                            <button type="submit" id="aiSendBtn">Send</button>
+                        </div>
+                    </form>
+                    <p id="aiChatStatus" role="status" aria-live="polite"></p>
+                </section>
+            </section>
 
 <p id="dashboardMessage"
    class="dashboard-loading"
@@ -221,8 +265,11 @@
         import { supabase } from './js/supabase.js';
 
         const userEmail = document.getElementById('userEmail');
+        const dashboardGreeting = document.getElementById('dashboardGreeting');
         const dashboardMessage =
             document.getElementById('dashboardMessage');
+        const recentActivityList =
+            document.getElementById('recentActivityList');
 
         const logoutBtn = document.getElementById('logoutBtn');
 
@@ -239,6 +286,12 @@
             const user = authData.user;
 
             userEmail.textContent = `Logged in as: ${user.email}`;
+            const hour = new Date().getHours();
+            dashboardGreeting.textContent = hour < 12
+                ? 'Good morning!'
+                : hour < 18
+                    ? 'Good afternoon!'
+                    : 'Good evening!';
 
             // Step 2: Load all five statistics for this user
             const results = await Promise.all([
@@ -305,6 +358,82 @@
                     'Dashboard statistics loaded successfully.';
                 dashboardMessage.className = 'dashboard-loading';
             }
+
+            const [recentCalls, recentMessages] = await Promise.all([
+                supabase
+                    .from('calls')
+                    .select('caller_name, created_at')
+                    .eq('user_id', user.id)
+                    .order('created_at', { ascending: false })
+                    .limit(5),
+                supabase
+                    .from('messages')
+                    .select('sender_name, created_at')
+                    .eq('user_id', user.id)
+                    .order('created_at', { ascending: false })
+                    .limit(5)
+            ]);
+
+            if (recentCalls.error || recentMessages.error) {
+                console.error('Recent activity error:', recentCalls.error || recentMessages.error);
+                recentActivityList.textContent =
+                    'Recent activity could not be loaded.';
+                return;
+            }
+
+            const activity = [
+                ...(recentCalls.data || []).map(call => ({
+                    type: 'call',
+                    label: `Call with ${call.caller_name || 'Unknown caller'}`,
+                    createdAt: call.created_at
+                })),
+                ...(recentMessages.data || []).map(message => ({
+                    type: 'message',
+                    label: `Message from ${message.sender_name || 'Unknown sender'}`,
+                    createdAt: message.created_at
+                }))
+            ]
+                .sort((a, b) =>
+                    (Date.parse(b.createdAt || '') || 0) -
+                    (Date.parse(a.createdAt || '') || 0)
+                )
+                .slice(0, 5);
+
+            recentActivityList.replaceChildren();
+
+            if (activity.length === 0) {
+                recentActivityList.textContent =
+                    'Your recent calls and messages will appear here.';
+                return;
+            }
+
+            activity.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'recent-activity-item';
+
+                const icon = document.createElement('span');
+                icon.className = 'activity-icon';
+                icon.setAttribute('aria-hidden', 'true');
+                icon.innerHTML = item.type === 'call'
+                    ? '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 19a19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.2 4.2 2 2 0 0 1 4.2 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8.1 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.6 2Z"/></svg>'
+                    : '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/></svg>';
+
+                const label = document.createElement('span');
+                label.className = 'activity-copy';
+                label.textContent = item.label;
+
+                const time = document.createElement('time');
+                time.className = 'activity-time';
+                if (item.createdAt) {
+                    time.dateTime = item.createdAt;
+                    time.textContent = new Date(item.createdAt).toLocaleString();
+                } else {
+                    time.textContent = 'Date unavailable';
+                }
+
+                row.append(icon, label, time);
+                recentActivityList.append(row);
+            });
         }
 
         logoutBtn.addEventListener('click', async () => {
@@ -334,5 +463,6 @@
         });
     </script>
     <script type="module" src="./js/app.js"></script>
+    <script type="module" src="./js/navigation.js"></script>
 </body>
 </html>

@@ -14,6 +14,15 @@ const exportButton = document.getElementById('exportMemoriesBtn');
 const importButton = document.getElementById('importMemoriesBtn');
 const importFileInput = document.getElementById('importMemoriesFile');
 const clearAllButton = document.getElementById('clearAllMemoriesBtn');
+const editMemoryDialog = document.getElementById('editMemoryDialog');
+const editMemoryForm = document.getElementById('editMemoryForm');
+const editMemoryValue = document.getElementById('editMemoryValue');
+const editMemoryFeedback = document.getElementById('editMemoryFeedback');
+const saveMemoryEditButton = document.getElementById('saveMemoryEditBtn');
+const confirmMemoryDialog = document.getElementById('confirmMemoryDialog');
+const confirmMemoryText = document.getElementById('confirmMemoryText');
+const confirmMemoryButton = document.getElementById('confirmMemoryButton');
+const cancelMemoryEditButton = document.getElementById('cancelMemoryEditBtn');
 
 // Statistics
 const totalMemoriesCount = document.getElementById('totalMemoriesCount');
@@ -23,6 +32,7 @@ const pricingCount = document.getElementById('pricingCount');
 
 let currentUserId = null;
 let allMemories = [];
+let editingMemory = null;
 
 // Allowed categories for imported records
 const allowedCategories = [
@@ -37,6 +47,21 @@ const allowedCategories = [
 // Format category names
 function formatCategory(category) {
     return category.replace(/_/g, ' ');
+}
+
+function confirmAction(message, actionLabel = 'Continue') {
+    confirmMemoryText.textContent = message;
+    confirmMemoryButton.textContent = actionLabel;
+    confirmMemoryDialog.returnValue = '';
+
+    return new Promise(resolve => {
+        confirmMemoryDialog.addEventListener(
+            'close',
+            () => resolve(confirmMemoryDialog.returnValue === 'confirm'),
+            { once: true }
+        );
+        confirmMemoryDialog.showModal();
+    });
 }
 
 // Update statistics
@@ -118,49 +143,12 @@ function displayMemories(memories) {
         editButton.className = 'edit-memory-btn';
         editButton.textContent = '✏️ Edit';
 
-        editButton.addEventListener('click', async () => {
-            const updatedValue = prompt(
-                'Edit this memory:',
-                memory.memory_value
-            );
-
-            if (updatedValue === null) return;
-
-            const cleanValue = updatedValue.trim();
-
-            if (!cleanValue) {
-                alert('Memory cannot be empty.');
-                return;
-            }
-
-            if (cleanValue.length > 300) {
-                alert('Memory cannot exceed 300 characters.');
-                return;
-            }
-
-            editButton.disabled = true;
-
-            try {
-                const { error } = await supabase
-                    .from('ai_business_memory')
-                    .update({
-                        memory_value: cleanValue,
-                        updated_at: new Date().toISOString()
-                    })
-                    .eq('id', memory.id)
-                    .eq('user_id', currentUserId);
-
-                if (error) throw error;
-
-                await loadMemories();
-                alert('Memory updated successfully!');
-
-            } catch (error) {
-                console.error('Memory update error:', error);
-                alert('Could not update memory. Please try again.');
-            } finally {
-                editButton.disabled = false;
-            }
+        editButton.addEventListener('click', () => {
+            editingMemory = memory;
+            editMemoryValue.value = memory.memory_value;
+            editMemoryFeedback.textContent = '';
+            editMemoryDialog.showModal();
+            editMemoryValue.focus();
         });
 
         // Delete memory
@@ -169,8 +157,9 @@ function displayMemories(memories) {
         deleteButton.textContent = '🗑️ Delete';
 
         deleteButton.addEventListener('click', async () => {
-            const confirmed = confirm(
-                'Are you sure you want to delete this memory?'
+            const confirmed = await confirmAction(
+                'Are you sure you want to delete this memory?',
+                'Delete memory'
             );
 
             if (!confirmed) return;
@@ -186,12 +175,14 @@ function displayMemories(memories) {
 
                 if (error) throw error;
 
-                await loadMemories();
-                alert('Memory deleted successfully!');
+                const loaded = await loadMemories();
+                memoryStatus.textContent = loaded
+                    ? 'Memory deleted successfully.'
+                    : 'Memory deleted, but the refreshed list could not be loaded.';
 
             } catch (error) {
                 console.error('Memory deletion error:', error);
-                alert('Could not delete memory. Please try again.');
+                memoryStatus.textContent = 'Could not delete memory. Please try again.';
             } finally {
                 deleteButton.disabled = false;
             }
@@ -203,6 +194,61 @@ function displayMemories(memories) {
         memoriesList.appendChild(card);
     });
 }
+
+editMemoryForm.addEventListener('submit', async event => {
+    event.preventDefault();
+
+    const cleanValue = editMemoryValue.value.trim();
+
+    if (!editingMemory || !cleanValue) {
+        editMemoryFeedback.textContent = 'Memory cannot be empty.';
+        return;
+    }
+
+    if (cleanValue.length > 300) {
+        editMemoryFeedback.textContent = 'Memory cannot exceed 300 characters.';
+        return;
+    }
+
+    saveMemoryEditButton.disabled = true;
+    saveMemoryEditButton.textContent = 'Saving...';
+    editMemoryFeedback.textContent = '';
+
+    try {
+        const { error } = await supabase
+            .from('ai_business_memory')
+            .update({
+                memory_value: cleanValue,
+                updated_at: new Date().toISOString()
+            })
+            .eq('id', editingMemory.id)
+            .eq('user_id', currentUserId);
+
+        if (error) throw error;
+
+        editMemoryDialog.close();
+        const loaded = await loadMemories();
+        memoryStatus.textContent = loaded
+            ? 'Memory updated successfully.'
+            : 'Memory updated, but the refreshed list could not be loaded.';
+    } catch (error) {
+        console.error('Memory update error:', error);
+        editMemoryFeedback.textContent =
+            'Could not update memory. Please try again.';
+    } finally {
+        saveMemoryEditButton.disabled = false;
+        saveMemoryEditButton.textContent = 'Save changes';
+    }
+});
+
+cancelMemoryEditButton.addEventListener('click', () => {
+    editMemoryDialog.close();
+    editingMemory = null;
+});
+
+editMemoryDialog.addEventListener('close', () => {
+    editingMemory = null;
+});
 
 // Search and filter memories
 function searchMemories() {
@@ -257,6 +303,7 @@ async function loadMemories() {
 
         updateStatistics();
         searchMemories();
+        return true;
 
     } catch (error) {
         console.error('Memory loading error:', error);
@@ -273,6 +320,7 @@ async function loadMemories() {
                 <p>Please refresh the page and try again.</p>
             </div>
         `;
+        return false;
     }
 }
 
@@ -296,7 +344,7 @@ refreshButton.addEventListener('click', async () => {
 // Export memories
 exportButton.addEventListener('click', () => {
     if (allMemories.length === 0) {
-        alert('There are no memories to export.');
+        memoryStatus.textContent = 'There are no memories to export.';
         return;
     }
 
@@ -369,8 +417,9 @@ importFileInput.addEventListener('change', async () => {
             throw new Error('Backup contains invalid memory records.');
         }
 
-        const confirmed = confirm(
-            `Import ${backupData.memories.length} memories? Existing memories with matching keys may be updated.`
+        const confirmed = await confirmAction(
+            `Import ${backupData.memories.length} memories? Existing memories with matching keys may be updated.`,
+            'Import memories'
         );
 
         if (!confirmed) return;
@@ -399,13 +448,15 @@ importFileInput.addEventListener('change', async () => {
             if (error) throw error;
         }
 
-        await loadMemories();
+        const loaded = await loadMemories();
 
-        alert('Memories imported successfully!');
+        memoryStatus.textContent = loaded
+            ? 'Memories imported successfully.'
+            : 'Memories imported, but the refreshed list could not be loaded.';
 
     } catch (error) {
         console.error('Memory import error:', error);
-        alert(error.message || 'Could not import memories.');
+        memoryStatus.textContent = error.message || 'Could not import memories.';
     } finally {
         importButton.disabled = false;
         importButton.textContent = '📤 Import';
@@ -416,12 +467,13 @@ importFileInput.addEventListener('change', async () => {
 // Clear all memories
 clearAllButton.addEventListener('click', async () => {
     if (allMemories.length === 0) {
-        alert('There are no memories to delete.');
+        memoryStatus.textContent = 'There are no memories to delete.';
         return;
     }
 
-    const confirmed = confirm(
-        `Are you sure you want to delete all ${allMemories.length} saved memories? This action cannot be undone.`
+    const confirmed = await confirmAction(
+        `Are you sure you want to delete all ${allMemories.length} saved memories? This action cannot be undone.`,
+        'Delete all'
     );
 
     if (!confirmed) return;
@@ -437,13 +489,15 @@ clearAllButton.addEventListener('click', async () => {
 
         if (error) throw error;
 
-        await loadMemories();
+        const loaded = await loadMemories();
 
-        alert('All memories deleted successfully!');
+        memoryStatus.textContent = loaded
+            ? 'All memories deleted successfully.'
+            : 'Memories deleted, but the refreshed list could not be loaded.';
 
     } catch (error) {
         console.error('Clear memories error:', error);
-        alert('Could not delete memories. Please try again.');
+        memoryStatus.textContent = 'Could not delete memories. Please try again.';
     } finally {
         clearAllButton.disabled = false;
         clearAllButton.textContent = '🗑️ Clear All';

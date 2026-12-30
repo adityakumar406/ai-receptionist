@@ -208,6 +208,7 @@
             .card { padding: 18px; }
         }
     </style>
+    <link rel="stylesheet" href="./css/design-system.css">
 </head>
 <body>
 <div class="app-layout">
@@ -649,6 +650,38 @@
         currentUser = data.user;
         await loadMessages();
 
+        supabase
+            .channel(`messages-${currentUser.id}`)
+            .on(
+                'postgres_changes',
+                {
+                    event: 'INSERT',
+                    schema: 'public',
+                    table: 'messages',
+                    filter: `user_id=eq.${currentUser.id}`
+                },
+                payload => {
+                    const incoming = payload.new;
+                    if (incoming.user_id !== currentUser.id) return;
+
+                    messages = [
+                        incoming,
+                        ...messages.filter(item => item.id !== incoming.id)
+                    ].sort((a, b) =>
+                        new Date(b.created_at || 0) - new Date(a.created_at || 0)
+                    );
+                    renderMessages();
+                }
+            )
+            .subscribe(status => {
+                if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                    showStatus(
+                        'Live message updates are unavailable. Refresh to see the latest messages.',
+                        'error'
+                    );
+                }
+            });
+
         supabase.auth.onAuthStateChange((event, session) => {
             if (event === 'SIGNED_OUT' || !session) {
                 window.location.replace('login.html');
@@ -661,5 +694,6 @@
         showStatus('Could not initialize Messages. Check the browser console.', 'error');
     });
 </script>
+<script type="module" src="./js/navigation.js"></script>
 </body>
 </html>

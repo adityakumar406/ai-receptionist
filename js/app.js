@@ -20,18 +20,52 @@ function scrollToLatest() {
 }
 
 // Display a message
-function displayMessage(role, content) {
-    const messageElement = document.createElement('p');
+function displayMessage(role, content, createdAt = new Date().toISOString()) {
+    chatMessages.querySelector('.chat-empty-state')?.remove();
 
-    messageElement.className =
-        `chat-message chat-message-${role}`;
+    const messageElement = document.createElement('article');
+    messageElement.className = `chat-message chat-message-${role}`;
 
-    messageElement.textContent =
-        `${role === 'user' ? 'You' : 'AI'}: ${content}`;
+    const metadata = document.createElement('div');
+    metadata.className = 'chat-message-meta';
 
+    const author = document.createElement('span');
+    author.textContent = role === 'user' ? 'You' : 'Receptionist';
+
+    const timestamp = document.createElement('time');
+    const date = createdAt ? new Date(createdAt) : null;
+    if (date && !Number.isNaN(date.getTime())) {
+        timestamp.dateTime = date.toISOString();
+        timestamp.textContent = date.toLocaleTimeString([], {
+            hour: 'numeric',
+            minute: '2-digit'
+        });
+    }
+
+    metadata.append(author, timestamp);
+
+    const body = document.createElement('p');
+    body.className = 'chat-message-content';
+    body.textContent = content;
+
+    messageElement.append(metadata, body);
     chatMessages.appendChild(messageElement);
 
     scrollToLatest();
+}
+
+function showEmptyState() {
+    const emptyState = document.createElement('div');
+    emptyState.className = 'chat-empty-state';
+
+    const heading = document.createElement('strong');
+    heading.textContent = 'Start a conversation';
+
+    const description = document.createElement('span');
+    description.textContent = 'Your messages will appear here.';
+
+    emptyState.append(heading, description);
+    chatMessages.appendChild(emptyState);
 }
 
 // Show AI typing indicator
@@ -82,7 +116,7 @@ async function loadConversation() {
 
     const { data, error } = await supabase
         .from('ai_conversation_messages')
-        .select('role, content')
+        .select('role, content, created_at')
         .eq('user_id', currentUserId)
         .order('created_at', { ascending: true })
         .limit(50);
@@ -100,13 +134,17 @@ async function loadConversation() {
     chatMessages.innerHTML = '';
 
     (data || []).forEach((item) => {
-        displayMessage(item.role, item.content);
+        displayMessage(item.role, item.content, item.created_at);
 
         conversationHistory.push({
             role: item.role,
             text: item.content
         });
     });
+
+    if (!data || data.length === 0) {
+        showEmptyState();
+    }
 
     scrollToLatest();
 
