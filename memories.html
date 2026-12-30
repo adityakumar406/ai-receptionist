@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Memories | AI Receptionist</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            color: #1e293b;
+        }
+
+        .memory-container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .memory-header {
+            margin-bottom: 28px;
+        }
+
+        .memory-header h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        .memory-header p {
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .memory-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .memory-stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .memory-stat-card h3 {
+            margin: 0 0 8px;
+            font-size: 28px;
+            color: #2563eb;
+        }
+
+        .memory-stat-card p {
+            margin: 0;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .memory-summary {
+            background: #eff6ff;
+            color: #1e40af;
+            padding: 16px 18px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .memory-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .memory-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 11px 15px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            opacity: 0.85;
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #exportMemoriesBtn {
+            background: #16a34a;
+            color: white;
+        }
+
+        #importMemoriesBtn {
+            background: #7c3aed;
+            color: white;
+        }
+
+        #refreshMemoriesBtn {
+            background: #2563eb;
+            color: white;
+        }
+
+        #clearAllMemoriesBtn {
+            background: #dc2626;
+            color: white;
+        }
+
+        .memory-search {
+            display: grid;
+            grid-template-columns: 1fr 220px;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .memory-search input,
+        .memory-search select {
+            width: 100%;
+            padding: 13px 15px;
+            border: 1px solid #dbe2ea;
+            border-radius: 9px;
+            background: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .memory-search input:focus,
+        .memory-search select:focus {
+            border-color: #2563eb;
+        }
+
+        .memory-card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 15px;
+            border-radius: 13px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .memory-card p {
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+            margin: 10px 0;
+        }
+
+        .memory-category {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #e0edff;
+            color: #1d4ed8;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .memory-card-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .edit-memory-btn {
+            background: #e0edff;
+            color: #1d4ed8;
+        }
+
+        .delete-memory-btn {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .memory-date {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .memory-empty {
+            background: white;
+            padding: 40px 20px;
+            border-radius: 12px;
+            text-align: center;
+            color: #64748b;
+        }
+
+        .memory-empty h3 {
+            color: #334155;
+        }
+
+        @media (max-width: 800px) {
+            .memory-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .memory-toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 18px;
+            }
+
+            .memory-header h1 {
+                font-size: 25px;
+            }
+
+            .memory-search {
+                grid-template-columns: 1fr;
+            }
+
+            .memory-actions {
+                width: 100%;
+            }
+
+            .memory-actions button {
+                flex: 1 1 45%;
+            }
+
+            .memory-stat-card {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="memory-container">
+
+        <header class="memory-header">
+            <h1>🧠 AI Memories</h1>
+            <p>
+                View, search, organize and manage information
+                your AI Receptionist remembers.
+            </p>
+        </header>
+
+        <!-- Statistics -->
+        <section class="memory-stats">
+
+            <div class="memory-stat-card">
+                <h3 id="totalMemoriesCount">0</h3>
+                <p>Total Memories</p>
+            </div>
+
+            <div class="memory-stat-card">
+                <h3 id="businessHoursCount">0</h3>
+                <p>Business Hours</p>
+            </div>
+
+            <div class="memory-stat-card">
+                <h3 id="servicesCount">0</h3>
+                <p>Services</p>
+            </div>
+
+            <div class="memory-stat-card">
+                <h3 id="pricingCount">0</h3>
+                <p>Pricing</p>
+            </div>
+
+        </section>
+
+        <!-- Summary -->
+        <div id="memorySummary" class="memory-summary">
+            Loading memory summary...
+        </div>
+
+        <!-- Toolbar -->
+        <div class="memory-toolbar">
+
+            <div id="memoryStatus" aria-live="polite">
+                Loading memories...
+            </div>
+
+            <div class="memory-actions">
+
+                <button id="exportMemoriesBtn" type="button">
+                    📥 Export
+                </button>
+
+                <button id="importMemoriesBtn" type="button">
+                    📤 Import
+                </button>
+
+                <button id="refreshMemoriesBtn" type="button">
+                    🔄 Refresh
+                </button>
+
+                <button id="clearAllMemoriesBtn" type="button">
+                    🗑️ Clear All
+                </button>
+
+            </div>
+
+        </div>
+
+        <!-- Hidden JSON file input -->
+        <input
+            type="file"
+            id="importMemoriesFile"
+            accept=".json,application/json"
+            hidden
+        >
+
+        <!-- Search and category filter -->
+        <div class="memory-search">
+
+            <input
+                type="text"
+                id="memorySearchInput"
+                placeholder="🔍 Search your saved memories..."
+            >
+
+            <select id="memoryCategoryFilter">
+                <option value="all">All Categories</option>
+                <option value="business_hours">Business Hours</option>
+                <option value="services">Services</option>
+                <option value="pricing">Pricing</option>
+                <option value="business_fact">Business Fact</option>
+                <option value="user_saved">User Saved</option>
+                <option value="general">General</option>
+            </select>
+
+        </div>
+
+        <!-- Memory cards -->
+        <section id="memoriesList"></section>
+
+    </main>
+
+    <script type="module" src="./js/memories.js"></script>
+
+</body>
+</html>
